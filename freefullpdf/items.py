@@ -6,3 +6,5 @@ class FreefullpdfItem(scrapy.Item):
     alt = scrapy.Field()
     title = scrapy.Field()
     content = scrapy.Field()
+
+

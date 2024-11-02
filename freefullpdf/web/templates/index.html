@@ -225,18 +225,34 @@
             chatDisplay.scrollTop = chatDisplay.scrollHeight;
         }
 
-        function sendMessage() {
+        async function sendMessage() {
             const userInput = document.getElementById("user-input");
             const message = userInput.value.trim();
 
             if (message) {
-                addMessage(message, "user");
-                userInput.value = "";
+                    addMessage(message, "user");
+                    userInput.value = "";
 
-                setTimeout(() => {
-                    addMessage("这是机器人的回答", "bot");
-                }, 600);
+                    const response = await fetch('http://localhost:5000/chat', {
+                    method: 'post',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ message: message })
+                });
+
+                if (response.ok) {
+                    // 处理API响应
+                    const data = await response.json();
+                    const botMessage = data.message; // 假设API返回的JSON对象中有一个message字段
+
+                    // 将机器人的回答添加到页面
+                    setTimeout(() => {
+                        addMessage(botMessage, "bot");
+                    }, 600);
+                }
             }
+
         }
 
         function checkEnter(event) {

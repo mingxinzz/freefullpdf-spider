@@ -91,3 +91,16 @@ ITEM_PIPELINES = {
 REQUEST_FINGERPRINTER_IMPLEMENTATION = "2.7"
 TWISTED_REACTOR = "twisted.internet.asyncioreactor.AsyncioSelectorReactor"
 FEED_EXPORT_ENCODING = "utf-8"
+
+# 1.启用调度将请求存储进redis  必须
+SCHEDULER = "scrapy_redis.scheduler.Scheduler"
+
+# 2.确保所有spider通过redis共享相同的重复过滤。  必须
+DUPEFILTER_CLASS = "scrapy_redis.dupefilter.RFPDupeFilter"
+
+# 3.指定连接到Redis时要使用的主机和端口。  必须
+REDIS_HOST = 'localhost'
+REDIS_PORT = 6379
+# 不清理redis队列，允许暂停/恢复抓取。
+# 可选  允许暂定,redis数据不丢失
+SCHEDULER_PERSIST = True
