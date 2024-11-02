@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Interface with History</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            display: flex;
+            height: 100vh;
+        }
+
+        #sidebar {
+            width: 250px;
+            background-color: #171717;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        #sidebar h2 {
+            font-size: 18px;
+            color: #eee;
+        }
+
+        #history-list {
+            list-style: none;
+            padding: 0;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        #history-list li {
+            background-color: #444;
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            color: #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #history-list li:hover {
+            background-color: #555;
+        }
+
+        .delete-btn {
+            background-color: transparent;
+            color: #ddd;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .delete-btn:hover {
+            color: #ff4d4d;
+        }
+
+        #chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid #ddd;
+            background-color: #ffffff;
+        }
+
+        #header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background-color: #333333;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        #header button {
+            background-color: #676767;
+            color: #000000;
+            border: none;
+            padding: 10px 20px;
+            margin-right: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        #header button:hover {
+            background-color: #e2e2e2;
+        }
+
+        #chat-display {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #333333;
+        }
+
+        .message {
+            display: flex;
+            align-items: flex-start;
+            margin: 10px 0;
+            background-color: transparent;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #007bff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+            margin: 0 10px;
+        }
+
+        .message .bubble {
+            max-width: 70%;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .message.user .bubble {
+            background-color: #007bff;
+            color: white;
+            border-bottom-right-radius: 0;
+        }
+
+        .message.bot .bubble {
+            background-color: #e2e2e2;
+            color: black;
+            border-bottom-left-radius: 0;
+        }
+
+        #input-container {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+
+        #input-container input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 0;
+            outline: none;
+            font-size: 16px;
+            background-color: #2f2f2f;
+            color: white;
+        }
+
+        #input-container button {
+            padding: 10px 25px;
+            background-color: #676767;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        #input-container button:hover {
+            background-color: #ffffff;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="sidebar">
+        <h2>历史对话</h2>
+        <ul id="history-list"></ul>
+    </div>
+
+    <div id="chat-container">
+        <div id="header">
+            聊天
+            <button onclick="newChat()">新聊天</button>
+        </div>
+
+        <div id="chat-display"></div>
+
+        <div id="input-container">
+            <input type="text" id="user-input" placeholder="输入...." onkeydown="checkEnter(event)" />
+            <button onclick="sendMessage()" style="color: #000000;">发送</button>
+        </div>
+    </div>
+
+    <script>
+        const chatDisplay = document.getElementById("chat-display");
+        const historyList = document.getElementById("history-list");
+        let chatHistory = [];
+
+        function addMessage(text, sender) {
+            const message = document.createElement("div");
+            message.className = "message " + sender;
+
+            const avatar = document.createElement("div");
+            avatar.className = "avatar";
+            avatar.innerText = sender === "user" ? "GUET" : "bot";
+            message.appendChild(avatar);
+
+            const bubble = document.createElement("div");
+            bubble.className = "bubble";
+            bubble.innerText = text;
+            message.appendChild(bubble);
+
+            chatDisplay.appendChild(message);
+            chatDisplay.scrollTop = chatDisplay.scrollHeight;
+        }
+
+        function sendMessage() {
+            const userInput = document.getElementById("user-input");
+            const message = userInput.value.trim();
+
+            if (message) {
+                addMessage(message, "user");
+                userInput.value = "";
+
+                setTimeout(() => {
+                    addMessage("这是机器人的回答", "bot");
+                }, 600);
+            }
+        }
+
+        function checkEnter(event) {
+            if (event.key === "Enter") {
+                sendMessage();
+            }
+        }
+
+        function newChat() {
+            if (chatDisplay.innerHTML !== "") {
+                const userMessages = Array.from(chatDisplay.getElementsByClassName("bubble"));
+                const firstUserMessage = userMessages[0]?.innerText || "新对话";
+                const title = firstUserMessage.slice(0, 8);
+
+                const chatSession = chatDisplay.innerHTML;
+                chatHistory.push({ title, chatSession });
+                updateHistoryList();
+            }
+            chatDisplay.innerHTML = "";
+        }
+
+        function updateHistoryList() {
+            historyList.innerHTML = "";
+            chatHistory.forEach((session, index) => {
+                const historyItem = document.createElement("li");
+                historyItem.innerText = session.title;
+                historyItem.onclick = () => loadChat(index);
+
+                const deleteBtn = document.createElement("button");
+                deleteBtn.className = "delete-btn";
+                deleteBtn.innerText = "X";
+                deleteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    deleteChat(index);
+                };
+
+                historyItem.appendChild(deleteBtn);
+                historyList.appendChild(historyItem);
+            });
+        }
+
+        function loadChat(index) {
+            chatDisplay.innerHTML = chatHistory[index].chatSession;
+        }
+
+        function deleteChat(index) {
+            chatHistory.splice(index, 1);
+            updateHistoryList();
+        }
+    </script>
+</body>
+
+</html>
